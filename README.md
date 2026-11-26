@@ -14,34 +14,41 @@ Everything lives in one notebook: [`children_vs_adults_cnn.ipynb`](children_vs_a
 
 Test set: 120 images (60 per class). With a test set this small, the 95% interval on any accuracy is roughly ±9 points, so only large gaps are meaningful.
 
-**Transfer learning beat training from scratch by about 13 points.**
+**Transfer learning beat training from scratch by about 16 points.**
 
 | Model | Frozen backbone | Full fine-tune |
 |---|---|---|
-| ResNet-18 | **80.0%** | **80.0%** |
-| ResNet-50 | 75.0% | 61.7% |
+| ResNet-18 | **80.0%** | 77.5% |
+| ResNet-50 | 75.0% | 72.5% |
 | ResNet-152 | 78.3% | 70.8% |
 
-Freezing helped the deeper networks. Fine-tuned runs overfit and had unstable validation loss (learning rate 1e-3 is likely too aggressive for fine-tuning).
+Freezing beat full fine-tuning for all three networks, with the largest gap on ResNet-152. Fine-tuned runs overfit and had unstable validation loss (learning rate 1e-3 is likely too aggressive for fine-tuning).
 
 **Activation functions** (custom 6-block CNN trained from scratch, activation in the fully-connected head):
 
 | Activation | Test accuracy |
 |---|---|
-| None (baseline) | 66.7% |
-| Tanh | 62.5% |
-| Sigmoid | 61.7% |
-| SiLU | 60.8% |
-| ReLU | 60.0% |
-| Scaled softsign (custom) | 56.7% |
-| ELU | 55.8% |
+| ReLU | 64.2% |
+| None (baseline) | 63.3% |
+| SiLU | 63.3% |
+| Scaled softsign (custom) | 60.0% |
+| Sigmoid | 59.2% |
+| Tanh | 59.2% |
+| ELU | 58.3% |
 
-Everything from scratch landed within noise of each other (56–67%), well below the pretrained models. ELU and SiLU barely trained and were biased toward predicting "adult".
+Everything from scratch landed within noise of each other (58–64%), well below the pretrained models.
 
 ![Activation results](figures/activations.png)
 ![ResNet results](figures/resnets.png)
 
-**Class imbalance** (training split ~4:1 adults to children): _TODO: add accuracy, balanced accuracy and minority-class recall with and without `WeightedRandomSampler`._
+**Class imbalance** (training split ~4:1 adults to children, balanced test set):
+
+| Variant | Test accuracy |
+|---|---|
+| No sampler | 61.7% |
+| With `WeightedRandomSampler` | 60.0% |
+
+Weighted sampling did not help. With the sampler, the model still favoured the majority class (children recall 22%, adults recall 98%). Oversampling only repeats the same 82 minority images, so the model memorised them rather than learning to generalise.
 
 ## What's in the notebook
 
